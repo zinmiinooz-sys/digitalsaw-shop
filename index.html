@@ -529,10 +529,16 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
     }
 
     document.addEventListener('click', e => {
-      const b = e.target.closest('button'); if (!b || !D) return;
+      if (!D) return;
+      const catBtn = e.target.closest('button[data-cat]');
+      if (catBtn) {
+        cat = normCat(catBtn.getAttribute('data-cat') || '');
+        expanded=''; open=''; render();
+        return;
+      }
+      const b = e.target.closest('button'); if (!b) return;
       const d = b.dataset;
       if (!D.isAdmin && (d.edit || d.del || d.save || d.savePlans || d.createProduct || d.pickProduct || d.editProduct || d.newProduct || d.addRow || d.delRow !== undefined || d.atoggle !== undefined || d.copy || d.cancelEdit || d.ok || d.no || d.csave || d.cdel || d.cadd || d.set || d.chat || d.sendChat || d.chatBack || d.delProduct || d.toggle !== undefined)) return;
-      if (d.cat !== undefined) {cat = d.cat; expanded=''; open=''; render();}
       if (d.toggle !== undefined) {expanded = expanded===d.toggle?'':d.toggle; render();}
       if (d.openCard) {open = d.openCard; render(); scrollTo(0,0);}
       if (d.backShop) {open = ''; render(); scrollTo(0,0);}
