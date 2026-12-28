@@ -389,12 +389,13 @@ button.danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
       if (tab === 'shop') {
         const allOn = D.products.filter(p => p.active === true);
         const on = allOn.filter(p => String(p.desc||'').trim());
-        const shellNames = [...new Set(allOn.filter(p=>!String(p.desc||'').trim()).map(p=>p.name))];
         const cats = allCats();
         cat = normCat(cat);
         if (!cats.includes(cat)) cat = '';
-        const list = on.filter(p => !cat || normCat(p.cat) === cat);
-        const names = [...new Set([...list.map(p => p.name), ...shellNames.filter(n=>list.some(p=>p.name===n)||!on.some(p=>p.name===n))])];
+        // A product's category may be stored on its shell row while its plans have blank cats.
+        // Filter by product group, then keep every plan belonging to the matching product.
+        const names = [...new Set(allOn.map(p => p.name).filter(n => !cat || allOn.some(p => p.name === n && normCat(p.cat) === cat)))];
+        const list = on.filter(p => names.includes(p.name));
         const fmt = n => Number(n).toLocaleString();
         const thumbHTML = (n, g, cls) => {
           const img = (g.find(p => p.image) || allOn.find(p => p.name===n && p.image))?.image;
